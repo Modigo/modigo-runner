@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir \
     # HTTP / web
     requests httpx flask fastapi uvicorn[standard] \
     # Data / science
-    numpy pandas matplotlib \
+    numpy pandas matplotlib scikit-learn \
     # Databases
     sqlalchemy \
     # Utilities

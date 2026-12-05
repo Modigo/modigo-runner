@@ -3,14 +3,8 @@
 # Caddy handles TLS automatically — no certbot needed
 
 runner.modigo.online {
-    # Rate limiting — 100 requests per second per IP
-    rate_limit {
-        zone runner_api {
-            key    {remote_host}
-            events 100
-            window 1s
-        }
-    }
+    # Rate limiting is done by the runner itself (ratelimit package);
+    # stock Caddy has no rate_limit directive.
 
     # Proxy to the Go runner (Caddy auto-upgrades WebSocket connections)
     reverse_proxy localhost:8080 {
@@ -33,19 +27,15 @@ runner.modigo.online {
     # Security headers
     header {
         X-Content-Type-Options nosniff
-        X-Frame-Options DENY
         Referrer-Policy strict-origin-when-cross-origin
         -Server
     }
 
-    # Embeddable guest assessment pages may be framed by any origin.
-    # Must override both the global X-Frame-Options DENY above and set
-    # a permissive CSP frame-ancestors (CSP wins over X-Frame-Options
-    # in modern browsers when both are present).
-    header /embed/* {
-        X-Frame-Options ""
-        Content-Security-Policy "frame-ancestors *"
-    }
+    # Nothing may frame the runner, except the embeddable guest
+    # assessment pages, which any site may frame.
+    @notEmbed not path /embed/*
+    header @notEmbed X-Frame-Options DENY
+    header /embed/* Content-Security-Policy "frame-ancestors *"
 
     # Logging
     log {
